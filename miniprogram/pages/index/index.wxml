@@ -1,29 +1,42 @@
-<!--index.wxml-->
-<view class="container">
-  <view class="title">快速了解云开发</view>
-  <view class="top_tip">免鉴权接口调用 免部署后台 高并发</view>
-  <view class="power" wx:key="title" wx:for="{{powerList}}" wx:for-item="power">
-    <view class="power_info" data-index="{{index}}" data-type="{{ power.type }}" bindtap="onClickPowerInfo">
-      <view class="power_info_text">
-        <view class="power_info_text_title">
-          {{power.title}}
-          <view class="power_info_text_tag" wx:if="{{power.tag}}">{{power.tag}}</view>
-        </view>
-        <view class="power_info_text_tip">{{power.tip}}</view>
+<view class="chat-page">
+  <scroll-view class="message-list" scroll-y="true" scroll-into-view="{{scrollIntoView}}" scroll-with-animation="true">
+    <view wx:for="{{messages}}" wx:key="id" id="{{item.id}}" class="message-row {{item.mine ? 'sent' : 'received'}}">
+      <view wx:if="{{!item.mine}}" class="avatar avatar-friend">药</view>
+      <image wx:if="{{item.imagePath}}" class="message-image" src="{{item.imagePath}}" mode="widthFix" />
+      <view wx:else class="message-bubble">
+        <text wx:if="{{item.text}}">{{item.text}}</text>
+        <text wx:else class="typing-text">{{item.statusText || '正在查询药品信息...'}}</text>
       </view>
-      <image wx:if="{{!power.showItem && power.item.length}}" class="power_info_more" src="../../images/arrow.svg"></image>
-      <image wx:if="{{power.showItem && power.item.length}}" class="power_info_less" src="../../images/arrow.svg"></image>
-      <image wx:if="{{!power.item.length}}" class="power_item_icon" src="../../images/arrow.svg"></image>
+      <view wx:if="{{item.mine}}" class="avatar avatar-me">我</view>
     </view>
-    <view wx:if="{{power.showItem}}">
-      <view wx:key="title" wx:for="{{power.item}}">
-        <view class="line"></view>
-        <view class="power_item" bindtap="jumpPage" data-type="{{ item.type }}" data-page="{{item.page}}">
-          <view class="power_item_title">{{item.title}}</view>
-          <image class="power_item_icon" src="../../images/arrow.svg"></image>
-        </view>
-      </view>
+    <view id="chat-bottom" class="chat-bottom"></view>
+  </scroll-view>
+
+  <view wx:if="{{showMore}}" class="more-panel">
+    <view class="more-item" bindtap="chooseImage">
+      <view class="more-icon">▧</view>
+      <text>图片查药</text>
+    </view>
+    <view wx:if="{{isAdmin}}" class="more-item" bindtap="chooseCsv">
+      <view class="more-icon more-icon-text">CSV</view>
+      <text>导入药品</text>
+      <text class="csv-template">表头：药名,柜号,层号,行号,列号,保质期,价格</text>
     </view>
   </view>
-  <cloud-tip-modal showTipProps="{{showTip}}" title="{{title}}" content="{{content}}"></cloud-tip-modal>
+
+  <view class="composer">
+    <input
+      class="message-input"
+      value="{{inputValue}}"
+      placeholder="请输入药名..."
+      confirm-type="send"
+      bindinput="onInput"
+      bindconfirm="sendMessage"
+    />
+    <view class="emoji-button" bindtap="onEmoji">☺</view>
+    <view class="more-button {{showMore ? 'more-active' : ''}}" bindtap="toggleMore">＋</view>
+    <button wx:if="{{inputValue}}" class="send-button" disabled="{{isGenerating}}" bindtap="sendMessage">
+      {{isGenerating ? '查询中' : '发送'}}
+    </button>
+  </view>
 </view>
